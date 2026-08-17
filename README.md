@@ -11,6 +11,21 @@ This is a front for official POIDH inventory. It does **not** list, escrow, or m
 - Looks up a claim NFT by chain + token ID (`ownerOf` + `tokenURI` on public RPCs).
 - Resolves HTTP / IPFS / Arweave metadata and proof images.
 - Links each claim to the explorer, OpenSea when available, and the matching bounty on [poidh.xyz](https://poidh.xyz).
+- Connects a wallet (RainbowKit + wagmi, same four chains as poidh.xyz) so you can switch networks and filter **my claims**.
+
+This does **not** list, escrow, or check out. Buy/sell stays later.
+
+## WalletConnect
+
+Copy `.env.example` and set:
+
+```bash
+NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=your_project_id
+```
+
+Get a project id from [WalletConnect Cloud](https://cloud.walletconnect.com). Do not reuse another app's id.
+
+If the env var is missing, the app still builds and the **connect** button explains the missing config. An injected browser wallet can still connect so local browse works.
 
 ## Run locally
 

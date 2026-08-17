@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useAccount } from 'wagmi';
 import {
   explorerAddressUrl,
   explorerTokenUrl,
@@ -11,6 +12,7 @@ import {
 import { claimImageSrc, claimStateLabel, nftStatusLabel, resolveNftStatus } from '@/lib/media';
 import type { LookupResult, MarketplaceToken } from '@/lib/types';
 import { compactAddress } from '@/lib/uri';
+import { tokenOwnedBy } from '@/lib/wallet';
 
 type Props = {
   token: MarketplaceToken;
@@ -24,6 +26,8 @@ export function ClaimDetail({ token, onClose, onLookup }: Props) {
   const [live, setLive] = useState<LookupResult | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [liveLoading, setLiveLoading] = useState(status === 'v3-nft');
+  const { address } = useAccount();
+  const mine = tokenOwnedBy(token, address) || (live?.owner && address ? live.owner.toLowerCase() === address.toLowerCase() : false);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -87,6 +91,7 @@ export function ClaimDetail({ token, onClose, onLookup }: Props) {
           <div className="badgeRow">
             <span className="badge">{nftStatusLabel(status)}</span>
             <span className="badge">{claimStateLabel(token)}</span>
+            {mine ? <span className="badge">yours</span> : null}
             {token.cachedImageUrl ? <span className="badge">cached media</span> : null}
           </div>
           <div className="kv"><span>owner</span><a href={`${chain.explorerBase}/address/${owner}`} target="_blank" rel="noreferrer">{compactAddress(owner)}</a></div>

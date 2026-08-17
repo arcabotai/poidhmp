@@ -1,18 +1,21 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useAccount } from 'wagmi';
 import { ClaimCard } from '@/components/ClaimCard';
 import { ClaimDetail } from '@/components/ClaimDetail';
+import { ConnectControl } from '@/components/ConnectControl';
 import { LookupDialog } from '@/components/LookupDialog';
 import { CHAIN_ORDER, POIDH_CHAINS, type PoidhChainKey } from '@/lib/chains';
 import { hasUsableMediaUrl, mediaRank, resolveNftStatus } from '@/lib/media';
 import type { MarketChain, MarketplaceToken, NftFilter, SortMode, StatusFilter, TokensResponse } from '@/lib/types';
+import { tokenOwnedBy } from '@/lib/wallet';
 
 const PAGE_SIZE = 48;
 
 function readSearchParams() {
   if (typeof window === 'undefined') {
-    return { chain: 'all' as MarketChain, id: '', lookup: false };
+    return { chain: 'all' as MarketChain, id: '', lookup: false, mine: false };
   }
   const params = new URLSearchParams(window.location.search);
   const chainParam = params.get('chain');
@@ -23,14 +26,16 @@ function readSearchParams() {
     chain,
     id: params.get('id') ?? '',
     lookup: params.get('lookup') === '1',
+    mine: params.get('mine') === '1',
   };
 }
 
-function writeSearchParams(next: { chain: MarketChain; id?: string; lookup?: boolean }) {
+function writeSearchParams(next: { chain: MarketChain; id?: string; lookup?: boolean; mine?: boolean }) {
   const params = new URLSearchParams();
   if (next.chain !== 'all') params.set('chain', next.chain);
   if (next.id) params.set('id', next.id);
   if (next.lookup) params.set('lookup', '1');
+  if (next.mine) params.set('mine', '1');
   const query = params.toString();
   const url = query ? `/?${query}` : '/';
   window.history.replaceState(null, '', url);
@@ -55,6 +60,8 @@ export function Marketplace() {
   const [lookupChain, setLookupChain] = useState<PoidhChainKey>('base');
   const [lookupTokenId, setLookupTokenId] = useState('987');
   const [urlClaimId, setUrlClaimId] = useState('');
+  const [mineOnly, setMineOnly] = useState(false);
+  const { address } = useAccount();
 
   useEffect(() => {
     let cancelled = false;
@@ -85,7 +92,12 @@ export function Marketplace() {
       setUrlClaimId(initial.id);
     }
     if (initial.lookup) setLookupOpen(true);
+    if (initial.mine) setMineOnly(true);
   }, []);
+
+  useEffect(() => {
+    if (!address && mineOnly) setMineOnly(false);
+  }, [address, mineOnly]);
 
   useEffect(() => {
     if (!tokensData || !urlClaimId) return;
@@ -122,8 +134,9 @@ export function Marketplace() {
       v3: tokens.filter((token) => resolveNftStatus(token) === 'v3-nft').length,
       legacy: tokens.filter((token) => resolveNftStatus(token) === 'legacy-claim').length,
       accepted: tokens.filter((token) => token.isAccepted).length,
+      mine: address ? tokens.filter((token) => tokenOwnedBy(token, address)).length : 0,
     };
-  }, [tokensData]);
+  }, [address, tokensData]);
 
   const filteredTokens = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -139,6 +152,7 @@ export function Marketplace() {
       if (statusFilter === 'accepted' && !token.isAccepted) return false;
       if (statusFilter === 'escrow' && token.isAccepted) return false;
       if (statusFilter === 'voting' && !token.isVoting) return false;
+      if (mineOnly && !tokenOwnedBy(token, address)) return false;
       if (owner && !token.owner?.toLowerCase().includes(owner)) return false;
       if (issuer && !token.issuer?.toLowerCase().includes(issuer)) return false;
       if (bounty && String(token.bountyId) !== bounty) return false;
@@ -153,7 +167,7 @@ export function Marketplace() {
       if (sortMode === 'acceptedFirst') return Number(b.isAccepted) - Number(a.isAccepted) || b.onChainId - a.onChainId;
       return mediaRank(a) - mediaRank(b) || b.onChainId - a.onChainId;
     });
-  }, [bountyFilter, issuerFilter, marketChain, nftFilter, ownerFilter, query, sortMode, statusFilter, tokensData]);
+  }, [address, bountyFilter, issuerFilter, marketChain, mineOnly, nftFilter, ownerFilter, query, sortMode, statusFilter, tokensData]);
 
   const featured = useMemo(
     () => filteredTokens.filter((token) => token.cachedImageUrl || hasUsableMediaUrl(token.url)).slice(0, 3),
@@ -169,35 +183,41 @@ export function Marketplace() {
     setVisibleCount(PAGE_SIZE);
   }
 
+  function setMine(next: boolean) {
+    setMineOnly(next);
+    resetVisible();
+    writeSearchParams({ chain: marketChain, id: selected?.tokenId, lookup: lookupOpen, mine: next });
+  }
+
   function setChain(next: MarketChain) {
     setMarketChain(next);
     resetVisible();
     if (next !== 'all') setLookupChain(next);
-    writeSearchParams({ chain: next, id: selected?.tokenId, lookup: lookupOpen });
+    writeSearchParams({ chain: next, id: selected?.tokenId, lookup: lookupOpen, mine: mineOnly });
   }
 
   function openToken(token: MarketplaceToken) {
     setSelected(token);
     setLookupChain(token.chainKey);
     setLookupTokenId(token.tokenId);
-    writeSearchParams({ chain: marketChain, id: token.tokenId });
+    writeSearchParams({ chain: marketChain, id: token.tokenId, mine: mineOnly });
   }
 
   function closeDetail() {
     setSelected(null);
-    writeSearchParams({ chain: marketChain });
+    writeSearchParams({ chain: marketChain, mine: mineOnly });
   }
 
   function openLookup(chainKey?: PoidhChainKey, tokenId?: string) {
     if (chainKey) setLookupChain(chainKey);
     if (tokenId) setLookupTokenId(tokenId);
     setLookupOpen(true);
-    writeSearchParams({ chain: marketChain, id: tokenId || selected?.tokenId, lookup: true });
+    writeSearchParams({ chain: marketChain, id: tokenId || selected?.tokenId, lookup: true, mine: mineOnly });
   }
 
   function closeLookup() {
     setLookupOpen(false);
-    writeSearchParams({ chain: marketChain, id: selected?.tokenId });
+    writeSearchParams({ chain: marketChain, id: selected?.tokenId, mine: mineOnly });
   }
 
   const loaded = Boolean(tokensData);
@@ -230,7 +250,8 @@ export function Marketplace() {
         </nav>
         <div className="topActions">
           <a className="ghostLink" href="https://poidh.xyz" target="_blank" rel="noreferrer">poidh.xyz</a>
-          <button className="btn primary" type="button" onClick={() => openLookup()}>look up</button>
+          <button className="btn" type="button" onClick={() => openLookup()}>look up</button>
+          <ConnectControl />
         </div>
       </header>
 
@@ -248,6 +269,11 @@ export function Marketplace() {
               <div><b>{counts.v3.toLocaleString()}</b>v3 nfts</div>
               <div><b>{counts.legacy.toLocaleString()}</b>legacy</div>
               <div><b>{counts.accepted.toLocaleString()}</b>accepted</div>
+              {address ? (
+                <button className="youStat" type="button" onClick={() => setMine(true)}>
+                  <b>{counts.mine.toLocaleString()}</b>your claims
+                </button>
+              ) : null}
             </div>
           ) : null}
         </section>
@@ -287,6 +313,11 @@ export function Marketplace() {
               <button className={`chip ${nftFilter === 'legacy' ? 'active' : ''}`} type="button" onClick={() => { setNftFilter('legacy'); resetVisible(); }}>legacy</button>
               <button className={`chip ${statusFilter === 'accepted' ? 'active' : ''}`} type="button" onClick={() => { setStatusFilter(statusFilter === 'accepted' ? 'all' : 'accepted'); resetVisible(); }}>accepted</button>
               <button className={`chip ${statusFilter === 'voting' ? 'active' : ''}`} type="button" onClick={() => { setStatusFilter(statusFilter === 'voting' ? 'all' : 'voting'); resetVisible(); }}>voting</button>
+              {address ? (
+                <button className={`chip ${mineOnly ? 'active' : ''}`} type="button" onClick={() => setMine(!mineOnly)}>
+                  my claims · {counts.mine.toLocaleString()}
+                </button>
+              ) : null}
               <input className="search" value={query} onChange={(event) => { setQuery(event.target.value); resetVisible(); }} placeholder="search title, owner, bounty, token…" />
               <select className="sort" value={sortMode} onChange={(event) => { setSortMode(event.target.value as SortMode); resetVisible(); }}>
                 <option value="newest">best media + newest</option>
@@ -326,8 +357,12 @@ export function Marketplace() {
             {filteredTokens.length === 0 ? (
               <div className="empty">
                 <h2>no claims match</h2>
-                <p>inventory loaded {counts.all.toLocaleString()} official poidh claims. change chain, clear search, or look up a token id on the v3 contract.</p>
-                <button className="btn" type="button" onClick={() => { setQuery(''); setNftFilter('all'); setStatusFilter('all'); setOwnerFilter(''); setIssuerFilter(''); setBountyFilter(''); resetVisible(); }}>clear filters</button>
+                <p>
+                  {mineOnly && address
+                    ? 'no indexed claims match this connected wallet. owner comes from the official indexer (and minted-owner cache when present).'
+                    : `inventory loaded ${counts.all.toLocaleString()} official poidh claims. change chain, clear search, or look up a token id on the v3 contract.`}
+                </p>
+                <button className="btn" type="button" onClick={() => { setQuery(''); setNftFilter('all'); setStatusFilter('all'); setOwnerFilter(''); setIssuerFilter(''); setBountyFilter(''); setMine(false); resetVisible(); }}>clear filters</button>
               </div>
             ) : (
               <>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { WalletProvider } from '@/components/WalletProvider';
 import './globals.css';
 
 const sans = Inter({
@@ -29,7 +30,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${sans.variable} ${sans.className}`}>{children}</body>
+      <body className={`${sans.variable} ${sans.className}`}>
+        <WalletProvider>{children}</WalletProvider>
+      </body>
     </html>
   );
 }
