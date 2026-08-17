@@ -449,6 +449,28 @@ button { border: 0; background: none; cursor: pointer; }
 .lookup select, .lookup input { width: 100%; border-radius: 8px; }
 .quickIds { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
 .errorNote { margin: 0 0 12px; color: #ffd0d0; font-size: 13px; }
+.tradeBox {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+}
+.tradeBox p { margin: 8px 0; }
+.tradeBox b { text-transform: none; }
+.tradeRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tradeRow input {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}
 
 @media (max-width: 1100px) {
   .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }

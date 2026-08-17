@@ -9,6 +9,8 @@ import {
   poidhBountyUrl,
   POIDH_CHAINS,
 } from '@/lib/chains';
+import { ClaimTrade } from '@/components/ClaimTrade';
+import { formatNativePrice, type MarketListing } from '@/lib/market';
 import { claimImageSrc, claimStateLabel, nftStatusLabel, resolveNftStatus } from '@/lib/media';
 import type { LookupResult, MarketplaceToken } from '@/lib/types';
 import { compactAddress } from '@/lib/uri';
@@ -16,18 +18,22 @@ import { tokenOwnedBy } from '@/lib/wallet';
 
 type Props = {
   token: MarketplaceToken;
+  listing?: MarketListing;
   onClose: () => void;
   onLookup: (chainKey: MarketplaceToken['chainKey'], tokenId: string) => void;
+  onListingsChange: () => void;
 };
 
-export function ClaimDetail({ token, onClose, onLookup }: Props) {
+export function ClaimDetail({ token, listing, onClose, onLookup, onListingsChange }: Props) {
   const chain = POIDH_CHAINS[token.chainKey];
   const status = resolveNftStatus(token);
   const [live, setLive] = useState<LookupResult | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [liveLoading, setLiveLoading] = useState(status === 'v3-nft');
   const { address } = useAccount();
-  const mine = tokenOwnedBy(token, address) || (live?.owner && address ? live.owner.toLowerCase() === address.toLowerCase() : false);
+  const mine = tokenOwnedBy(token, address)
+    || (live?.owner && address ? live.owner.toLowerCase() === address.toLowerCase() : false)
+    || (listing && address ? listing.seller.toLowerCase() === address.toLowerCase() : false);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -92,6 +98,7 @@ export function ClaimDetail({ token, onClose, onLookup }: Props) {
             <span className="badge">{nftStatusLabel(status)}</span>
             <span className="badge">{claimStateLabel(token)}</span>
             {mine ? <span className="badge">yours</span> : null}
+            {listing ? <span className="badge">for sale · {formatNativePrice(listing.price, token.chainKey)}</span> : null}
             {token.cachedImageUrl ? <span className="badge">cached media</span> : null}
           </div>
           <div className="kv"><span>owner</span><a href={`${chain.explorerBase}/address/${owner}`} target="_blank" rel="noreferrer">{compactAddress(owner)}</a></div>
@@ -107,6 +114,10 @@ export function ClaimDetail({ token, onClose, onLookup }: Props) {
           {live?.resolvedTokenUri ? (
             <div className="kv"><span>tokenuri</span><a href={live.resolvedTokenUri} target="_blank" rel="noreferrer">open metadata</a></div>
           ) : null}
+          {listing ? (
+            <div className="kv"><span>price</span><span>{formatNativePrice(listing.price, token.chainKey)}</span></div>
+          ) : null}
+          <ClaimTrade token={token} listing={listing} liveOwner={live?.owner} onChanged={onListingsChange} />
           <div className="detailActions">
             <a className="btn primary" href={tokenExplorer} target="_blank" rel="noreferrer">{status === 'v3-nft' ? 'explorer token' : 'explorer contract'}</a>
             {status === 'v3-nft' && market ? <a className="btn" href={market} target="_blank" rel="noreferrer">opensea</a> : null}

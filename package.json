@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test:contracts": "forge test --root contracts",
     "sync:images": "node scripts/sync-poidh-images.mjs",
     "sync:mint-status": "node scripts/sync-poidh-mint-status.mjs",
     "api:start": "node apps/api/src/index.mjs",
