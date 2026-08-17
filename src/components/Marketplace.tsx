@@ -213,7 +213,7 @@ export function Marketplace() {
         </a>
         <nav className="chainSwitch" aria-label="Chains">
           <button className={`chainTab ${marketChain === 'all' ? 'active' : ''}`} type="button" onClick={() => setChain('all')}>
-            <b>All</b>
+            <b>all</b>
             <span>{countLabel(counts.all)} claims</span>
           </button>
           {CHAIN_ORDER.map((key) => (
@@ -230,17 +230,17 @@ export function Marketplace() {
         </nav>
         <div className="topActions">
           <a className="ghostLink" href="https://poidh.xyz" target="_blank" rel="noreferrer">poidh.xyz</a>
-          <button className="btn primary" type="button" onClick={() => openLookup()}>Look up</button>
+          <button className="btn primary" type="button" onClick={() => openLookup()}>look up</button>
         </div>
       </header>
 
       <main className="stage">
         <section className="masthead">
           <div>
-            <h1>Proof, on-chain.</h1>
+            <h1>social bounties, collectible claims</h1>
             <p>
-              Discovery for canonical POIDH v3 claim NFTs across Ethereum, Arbitrum, Base, and Degen.
-              Browse official indexer inventory. No listings, no escrow, no money moved here.
+              browse official poidh claim nfts across ethereum, arbitrum, base, and degen.
+              discovery only — no listings, no escrow, no money moved here.
             </p>
           </div>
           {loaded ? (
@@ -260,21 +260,21 @@ export function Marketplace() {
 
         {failedHard ? (
           <div className="fail">
-            <h2>Inventory did not load.</h2>
-            <p>{tokensError}. This page reads `indexer.poidh.xyz/claim/:chainId` and the existing Railway cache. Nothing is listed or sold here.</p>
-            <button className="btn primary" type="button" onClick={() => window.location.reload()}>Retry</button>
+            <h2>inventory did not load</h2>
+            <p>{tokensError}. this page reads indexer.poidh.xyz/claim/:chainId and the existing railway cache. nothing is listed or sold here.</p>
+            <button className="btn primary" type="button" onClick={() => window.location.reload()}>retry</button>
           </div>
         ) : null}
 
         {tokensLoading && !loaded ? (
           <>
             <div className="featured">
-              <div className="tile hero skeleton" />
-              <div className="tile hero skeleton" />
-              <div className="tile hero skeleton" />
+              <div className="skeleton" />
+              <div className="skeleton" />
+              <div className="skeleton" />
             </div>
             <div className="gallery">
-              {Array.from({ length: 8 }, (_, index) => <div className="tile std skeleton" key={index} />)}
+              {Array.from({ length: 8 }, (_, index) => <div className="skeleton" key={index} />)}
             </div>
           </>
         ) : null}
@@ -282,40 +282,40 @@ export function Marketplace() {
         {loaded ? (
           <>
             <div className="toolbar">
-              <button className={`chip ${nftFilter === 'all' && statusFilter === 'all' ? 'active' : ''}`} type="button" onClick={() => { setNftFilter('all'); setStatusFilter('all'); resetVisible(); }}>All</button>
-              <button className={`chip ${nftFilter === 'v3' ? 'active' : ''}`} type="button" onClick={() => { setNftFilter('v3'); resetVisible(); }}>V3 NFTs</button>
-              <button className={`chip ${nftFilter === 'legacy' ? 'active' : ''}`} type="button" onClick={() => { setNftFilter('legacy'); resetVisible(); }}>Legacy</button>
-              <button className={`chip ${statusFilter === 'accepted' ? 'active' : ''}`} type="button" onClick={() => { setStatusFilter(statusFilter === 'accepted' ? 'all' : 'accepted'); resetVisible(); }}>Accepted</button>
-              <button className={`chip ${statusFilter === 'voting' ? 'active' : ''}`} type="button" onClick={() => { setStatusFilter(statusFilter === 'voting' ? 'all' : 'voting'); resetVisible(); }}>Voting</button>
-              <input className="search" value={query} onChange={(event) => { setQuery(event.target.value); resetVisible(); }} placeholder="Search title, owner, bounty, token…" />
+              <button className={`chip ${nftFilter === 'all' && statusFilter === 'all' ? 'active' : ''}`} type="button" onClick={() => { setNftFilter('all'); setStatusFilter('all'); resetVisible(); }}>all</button>
+              <button className={`chip ${nftFilter === 'v3' ? 'active' : ''}`} type="button" onClick={() => { setNftFilter('v3'); resetVisible(); }}>v3 nfts</button>
+              <button className={`chip ${nftFilter === 'legacy' ? 'active' : ''}`} type="button" onClick={() => { setNftFilter('legacy'); resetVisible(); }}>legacy</button>
+              <button className={`chip ${statusFilter === 'accepted' ? 'active' : ''}`} type="button" onClick={() => { setStatusFilter(statusFilter === 'accepted' ? 'all' : 'accepted'); resetVisible(); }}>accepted</button>
+              <button className={`chip ${statusFilter === 'voting' ? 'active' : ''}`} type="button" onClick={() => { setStatusFilter(statusFilter === 'voting' ? 'all' : 'voting'); resetVisible(); }}>voting</button>
+              <input className="search" value={query} onChange={(event) => { setQuery(event.target.value); resetVisible(); }} placeholder="search title, owner, bounty, token…" />
               <select className="sort" value={sortMode} onChange={(event) => { setSortMode(event.target.value as SortMode); resetVisible(); }}>
-                <option value="newest">Best media + newest</option>
-                <option value="tokenDesc">Token ID high → low</option>
-                <option value="acceptedFirst">Accepted first</option>
+                <option value="newest">best media + newest</option>
+                <option value="tokenDesc">token id high → low</option>
+                <option value="acceptedFirst">accepted first</option>
               </select>
-              <button className="chip" type="button" onClick={() => setShowMore((value) => !value)}>{showMore ? 'Hide filters' : 'More'}</button>
+              <button className="chip" type="button" onClick={() => setShowMore((value) => !value)}>{showMore ? 'hide filters' : 'more'}</button>
               {showMore ? (
                 <div className="moreWrap">
                   <div className="moreGrid">
                     <div className="field">
-                      <label>Owner</label>
+                      <label>owner</label>
                       <input value={ownerFilter} onChange={(event) => { setOwnerFilter(event.target.value); resetVisible(); }} placeholder="0x…" />
                     </div>
                     <div className="field">
-                      <label>Issuer</label>
+                      <label>issuer</label>
                       <input value={issuerFilter} onChange={(event) => { setIssuerFilter(event.target.value); resetVisible(); }} placeholder="0x…" />
                     </div>
                     <div className="field">
-                      <label>Bounty ID</label>
+                      <label>bounty id</label>
                       <input inputMode="numeric" value={bountyFilter} onChange={(event) => { setBountyFilter(event.target.value.replace(/\D/g, '')); resetVisible(); }} placeholder="on-chain id" />
                     </div>
                     <div className="field">
-                      <label>Claim state</label>
+                      <label>claim state</label>
                       <select className="sort" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as StatusFilter); resetVisible(); }}>
-                        <option value="all">All states</option>
-                        <option value="accepted">Accepted</option>
-                        <option value="escrow">Open / unaccepted</option>
-                        <option value="voting">Voting</option>
+                        <option value="all">all states</option>
+                        <option value="accepted">accepted</option>
+                        <option value="escrow">open / unaccepted</option>
+                        <option value="voting">voting</option>
                       </select>
                     </div>
                   </div>
@@ -325,9 +325,9 @@ export function Marketplace() {
 
             {filteredTokens.length === 0 ? (
               <div className="empty">
-                <h2>No claims match.</h2>
-                <p>Inventory loaded {counts.all.toLocaleString()} official POIDH claims. Change chain, clear search, or look up a token ID on the v3 contract.</p>
-                <button className="btn" type="button" onClick={() => { setQuery(''); setNftFilter('all'); setStatusFilter('all'); setOwnerFilter(''); setIssuerFilter(''); setBountyFilter(''); resetVisible(); }}>Clear filters</button>
+                <h2>no claims match</h2>
+                <p>inventory loaded {counts.all.toLocaleString()} official poidh claims. change chain, clear search, or look up a token id on the v3 contract.</p>
+                <button className="btn" type="button" onClick={() => { setQuery(''); setNftFilter('all'); setStatusFilter('all'); setOwnerFilter(''); setIssuerFilter(''); setBountyFilter(''); resetVisible(); }}>clear filters</button>
               </div>
             ) : (
               <>
@@ -346,7 +346,7 @@ export function Marketplace() {
                 {galleryTokens.length > visibleCount ? (
                   <div className="loadMore">
                     <button className="btn primary" type="button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
-                      Load more claims
+                      load more claims
                     </button>
                   </div>
                 ) : null}
@@ -357,7 +357,7 @@ export function Marketplace() {
       </main>
 
       <footer className="foot">
-        Discovery only · official indexer <a href="https://indexer.poidh.xyz/swagger" target="_blank" rel="noreferrer">indexer.poidh.xyz</a>
+        discovery only · official indexer <a href="https://indexer.poidh.xyz/swagger" target="_blank" rel="noreferrer">indexer.poidh.xyz</a>
         {' · '}
         <a href="https://poidh.xyz" target="_blank" rel="noreferrer">poidh.xyz</a>
         {' · '}

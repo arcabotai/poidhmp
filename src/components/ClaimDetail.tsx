@@ -83,30 +83,30 @@ export function ClaimDetail({ token, onClose, onLookup }: Props) {
         <div className="detailBody">
           <div className="detailKicker">{token.chainName} · claim #{token.tokenId}</div>
           <h2>{title}</h2>
-          <p className="lede">{description || 'No description on this claim.'}</p>
+          <p className="lede">{description || 'no description on this claim.'}</p>
           <div className="badgeRow">
-            <span className={`pill ${status === 'v3-nft' ? 'v3' : 'legacy'}`}>{nftStatusLabel(status)}</span>
-            <span className={`pill ${token.isVoting ? 'voting' : ''}`}>{claimStateLabel(token)}</span>
-            {token.cachedImageUrl ? <span className="pill">cached media</span> : null}
+            <span className="badge">{nftStatusLabel(status)}</span>
+            <span className="badge">{claimStateLabel(token)}</span>
+            {token.cachedImageUrl ? <span className="badge">cached media</span> : null}
           </div>
-          <div className="kv"><span>Owner</span><a href={`${chain.explorerBase}/address/${owner}`} target="_blank" rel="noreferrer">{compactAddress(owner)}</a></div>
-          <div className="kv"><span>Issuer</span><a href={`${chain.explorerBase}/address/${token.issuer}`} target="_blank" rel="noreferrer">{compactAddress(token.issuer)}</a></div>
-          <div className="kv"><span>Bounty</span><a href={bountyUrl} target="_blank" rel="noreferrer">#{token.bountyId} on poidh.xyz</a></div>
-          <div className="kv"><span>Contract</span><a href={explorerAddressUrl(chain)} target="_blank" rel="noreferrer">{compactAddress(chain.nftAddress)}</a></div>
+          <div className="kv"><span>owner</span><a href={`${chain.explorerBase}/address/${owner}`} target="_blank" rel="noreferrer">{compactAddress(owner)}</a></div>
+          <div className="kv"><span>issuer</span><a href={`${chain.explorerBase}/address/${token.issuer}`} target="_blank" rel="noreferrer">{compactAddress(token.issuer)}</a></div>
+          <div className="kv"><span>bounty</span><a href={bountyUrl} target="_blank" rel="noreferrer">#{token.bountyId} on poidh.xyz</a></div>
+          <div className="kv"><span>contract</span><a href={explorerAddressUrl(chain)} target="_blank" rel="noreferrer">{compactAddress(chain.nftAddress)}</a></div>
           <div className="kv">
-            <span>On-chain</span>
+            <span>on-chain</span>
             <span>
-              {liveLoading ? 'reading ownerOf + tokenURI…' : live ? `minted · ${live.collectionSymbol || 'POIDH'}` : liveError || 'indexed claim only'}
+              {liveLoading ? 'reading ownerOf + tokenURI…' : live ? `minted · ${live.collectionSymbol || 'poidh'}` : liveError || 'indexed claim only'}
             </span>
           </div>
           {live?.resolvedTokenUri ? (
-            <div className="kv"><span>tokenURI</span><a href={live.resolvedTokenUri} target="_blank" rel="noreferrer">open metadata</a></div>
+            <div className="kv"><span>tokenuri</span><a href={live.resolvedTokenUri} target="_blank" rel="noreferrer">open metadata</a></div>
           ) : null}
           <div className="detailActions">
-            <a className="btn primary" href={tokenExplorer} target="_blank" rel="noreferrer">{status === 'v3-nft' ? 'Explorer token' : 'Explorer contract'}</a>
-            {status === 'v3-nft' && market ? <a className="btn" href={market} target="_blank" rel="noreferrer">OpenSea</a> : null}
-            <a className="btn" href={bountyUrl} target="_blank" rel="noreferrer">Bounty</a>
-            <button className="btn" type="button" onClick={() => onLookup(token.chainKey, token.tokenId)}>Look up NFT</button>
+            <a className="btn primary" href={tokenExplorer} target="_blank" rel="noreferrer">{status === 'v3-nft' ? 'explorer token' : 'explorer contract'}</a>
+            {status === 'v3-nft' && market ? <a className="btn" href={market} target="_blank" rel="noreferrer">opensea</a> : null}
+            <a className="btn" href={bountyUrl} target="_blank" rel="noreferrer">bounty</a>
+            <button className="btn" type="button" onClick={() => onLookup(token.chainKey, token.tokenId)}>look up nft</button>
           </div>
         </div>
       </article>

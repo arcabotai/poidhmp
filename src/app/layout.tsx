@@ -1,43 +1,35 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Instrument_Serif } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import './globals.css';
 
-const sans = DM_Sans({
+const sans = Inter({
   subsets: ['latin'],
   variable: '--font-sans',
   display: 'swap',
 });
 
-const serif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
-  title: 'POIDHMP — POIDH Claim NFT Marketplace',
-  description: 'Browse official POIDH v3 claim NFTs across Ethereum, Arbitrum, Base, and Degen. Discovery only — no listings or escrow.',
+  title: 'poidhmp — poidh claim nft marketplace',
+  description: 'browse official poidh v3 claim nfts across ethereum, arbitrum, base, and degen. discovery only — no listings or escrow.',
   metadataBase: new URL('https://poidhmp.arcabot.ai'),
   openGraph: {
-    title: 'POIDHMP',
-    description: 'Discovery marketplace for canonical POIDH claim NFTs.',
+    title: 'poidhmp',
+    description: 'discovery marketplace for canonical poidh claim nfts.',
     url: 'https://poidhmp.arcabot.ai',
-    siteName: 'POIDHMP',
+    siteName: 'poidhmp',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'POIDHMP',
-    description: 'Discovery marketplace for canonical POIDH claim NFTs.',
+    title: 'poidhmp',
+    description: 'discovery marketplace for canonical poidh claim nfts.',
   },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${sans.variable} ${serif.variable}`}>{children}</body>
+      <body className={`${sans.variable} ${sans.className}`}>{children}</body>
     </html>
   );
 }

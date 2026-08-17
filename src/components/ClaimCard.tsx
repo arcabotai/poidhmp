@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { claimImageSrc, claimStateLabel, nftStatusLabel, resolveNftStatus } from '@/lib/media';
+import { compactAddress } from '@/lib/uri';
 import type { MarketplaceToken } from '@/lib/types';
 
 type Props = {
@@ -22,27 +23,27 @@ export function ClaimCard({ token, featured, onOpen }: Props) {
       type="button"
       className={`tile ${featured ? 'hero' : 'std'}`}
       onClick={() => onOpen(token)}
-      aria-label={`${token.title || `POIDH claim #${token.tokenId}`} on ${token.chainName}`}
+      aria-label={`${token.title || `poidh claim #${token.tokenId}`} on ${token.chainName}`}
     >
-      <div className="tileTop">
-        <span className="pill">{token.chainName} #{token.tokenId}</span>
-        <span className={`pill ${status === 'v3-nft' ? 'v3' : 'legacy'}`}>{nftStatusLabel(status)}</span>
-      </div>
       {showImage ? (
         <img
           className="tileMedia"
           src={src ?? undefined}
-          alt={token.title || `POIDH claim #${token.tokenId}`}
+          alt={token.title || `poidh claim #${token.tokenId}`}
           loading="lazy"
           onError={() => setBroken(true)}
         />
       ) : (
         <div className="tileBlank">no proof pic</div>
       )}
-      <div className="tileShade">
+      <div className="tileBody">
         <h3>{token.title || `claim #${token.tokenId}`}</h3>
         <div className="meta">
-          {state} · bounty #{token.bountyId}
+          {token.chainName} #{token.tokenId} · {nftStatusLabel(status)} · {state}
+        </div>
+        <div className="tileFoot">
+          <span>issuer {compactAddress(token.issuer)}</span>
+          <span>bounty #{token.bountyId}</span>
         </div>
       </div>
     </button>

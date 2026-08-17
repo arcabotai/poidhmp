@@ -55,12 +55,12 @@ export function LookupDialog({ initialChain, initialTokenId, onClose }: Props) {
   return (
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="lookup" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label="Look up a claim NFT">
-        <h2>Look up a claim NFT</h2>
-        <p>Reads ownerOf and tokenURI on the canonical v3 contract. Legacy indexed claims will not resolve here.</p>
+        <h2>look up a claim nft</h2>
+        <p>reads ownerOf and tokenURI on the canonical v3 contract. legacy indexed claims will not resolve here.</p>
         <form onSubmit={lookup}>
           <div className="lookupRow">
             <div className="field">
-              <label>Chain</label>
+              <label>chain</label>
               <select
                 value={chainKey}
                 onChange={(event) => {
@@ -77,7 +77,7 @@ export function LookupDialog({ initialChain, initialTokenId, onClose }: Props) {
               </select>
             </div>
             <div className="field">
-              <label>Token ID</label>
+              <label>token id</label>
               <input
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -94,7 +94,7 @@ export function LookupDialog({ initialChain, initialTokenId, onClose }: Props) {
           </div>
           {error ? <p className="errorNote">{error}</p> : null}
           <button className="btn primary" type="submit" disabled={loading || !tokenId}>
-            {loading ? 'Reading contract…' : 'Look up'}
+            {loading ? 'reading contract…' : 'look up'}
           </button>
         </form>
 
@@ -110,19 +110,19 @@ export function LookupDialog({ initialChain, initialTokenId, onClose }: Props) {
             <div className="detailKicker">{result.collectionSymbol || 'POIDH'} · #{result.tokenId}</div>
             <h2 style={{ fontSize: 28 }}>{result.metadata?.name || result.collectionName || `POIDH claim #${result.tokenId}`}</h2>
             <p>{result.metadata?.description || result.metadataError || 'Metadata loaded without a description.'}</p>
-            <div className="kv"><span>Owner</span><span>{compactAddress(result.owner)}</span></div>
-            <div className="kv"><span>NFT</span><span>{compactAddress(result.chain.nftAddress)}</span></div>
+            <div className="kv"><span>owner</span><span>{compactAddress(result.owner)}</span></div>
+            <div className="kv"><span>nft</span><span>{compactAddress(result.chain.nftAddress)}</span></div>
             <div className="detailActions">
-              <a className="btn primary" href={result.links.explorerToken} target="_blank" rel="noreferrer">Explorer token</a>
-              {result.links.opensea ? <a className="btn" href={result.links.opensea} target="_blank" rel="noreferrer">OpenSea</a> : null}
-              {result.metadata?.external_url ? <a className="btn" href={result.metadata.external_url} target="_blank" rel="noreferrer">External</a> : null}
+              <a className="btn primary" href={result.links.explorerToken} target="_blank" rel="noreferrer">explorer token</a>
+              {result.links.opensea ? <a className="btn" href={result.links.opensea} target="_blank" rel="noreferrer">opensea</a> : null}
+              {result.metadata?.external_url ? <a className="btn" href={result.metadata.external_url} target="_blank" rel="noreferrer">external</a> : null}
             </div>
           </div>
         ) : (
           <div className="detailActions" style={{ marginTop: 14 }}>
-            <a className="btn" href={explorerTokenUrl(chain, tokenId || undefined)} target="_blank" rel="noreferrer">Token explorer</a>
+            <a className="btn" href={explorerTokenUrl(chain, tokenId || undefined)} target="_blank" rel="noreferrer">token explorer</a>
             {openseaAssetUrl(chain, tokenId || '0') ? (
-              <a className="btn" href={openseaAssetUrl(chain, tokenId || '0')} target="_blank" rel="noreferrer">OpenSea</a>
+              <a className="btn" href={openseaAssetUrl(chain, tokenId || '0')} target="_blank" rel="noreferrer">opensea</a>
             ) : null}
           </div>
         )}
