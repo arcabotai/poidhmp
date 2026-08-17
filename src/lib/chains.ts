@@ -14,6 +14,12 @@ export type PoidhChain = {
   explorerTokenPath?: string;
   openseaSlug?: string;
   reservoirChain?: string;
+  /** Official poidh.xyz path slug (`mainnet` not `ethereum`). */
+  poidhSlug: 'mainnet' | 'arbitrum' | 'base' | 'degen';
+  /** Official poidh.xyz V2 bounty-ID offset. frontendId = onChainBountyId + offset. */
+  poidhV2Offset: number;
+  /** First on-chain claim ID that can be a v3 NFT on this chain. */
+  v3ClaimIdMin: number;
   accent: string;
 };
 
@@ -31,6 +37,9 @@ export const POIDH_CHAINS: Record<PoidhChainKey, PoidhChain> = {
     explorerAddressPath: '/address/',
     openseaSlug: 'ethereum',
     reservoirChain: 'ethereum',
+    poidhSlug: 'mainnet',
+    poidhV2Offset: 0,
+    v3ClaimIdMin: 0,
     accent: '#8b9cff',
   },
   arbitrum: {
@@ -46,6 +55,9 @@ export const POIDH_CHAINS: Record<PoidhChainKey, PoidhChain> = {
     explorerAddressPath: '/address/',
     openseaSlug: 'arbitrum',
     reservoirChain: 'arbitrum',
+    poidhSlug: 'arbitrum',
+    poidhV2Offset: 180,
+    v3ClaimIdMin: 181,
     accent: '#28a0f0',
   },
   base: {
@@ -61,6 +73,9 @@ export const POIDH_CHAINS: Record<PoidhChainKey, PoidhChain> = {
     explorerAddressPath: '/address/',
     openseaSlug: 'base',
     reservoirChain: 'base',
+    poidhSlug: 'base',
+    poidhV2Offset: 986,
+    v3ClaimIdMin: 987,
     accent: '#0052ff',
   },
   degen: {
@@ -75,6 +90,9 @@ export const POIDH_CHAINS: Record<PoidhChainKey, PoidhChain> = {
     explorerBase: 'https://explorer.degen.tips',
     explorerAddressPath: '/address/',
     explorerTokenPath: '/token/',
+    poidhSlug: 'degen',
+    poidhV2Offset: 1197,
+    v3ClaimIdMin: 1198,
     accent: '#a855f7',
   },
 };
@@ -104,4 +122,12 @@ export function explorerTokenUrl(chain: PoidhChain, tokenId?: string) {
 export function openseaAssetUrl(chain: PoidhChain, tokenId: string) {
   if (!chain.openseaSlug) return undefined;
   return `https://opensea.io/assets/${chain.openseaSlug}/${chain.nftAddress}/${tokenId}`;
+}
+
+export function poidhBountyUrl(chain: PoidhChain, bountyId: number) {
+  return `https://poidh.xyz/${chain.poidhSlug}/bounty/${bountyId + chain.poidhV2Offset}`;
+}
+
+export function poidhChainUrl(chain: PoidhChain) {
+  return `https://poidh.xyz/${chain.poidhSlug}`;
 }
